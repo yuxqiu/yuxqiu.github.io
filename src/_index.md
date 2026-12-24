@@ -38,8 +38,8 @@ links = [
 ]
 
 # Homepage sections after Publications, in order. Each item is one row:
-# `when` is the left-column label; the optional `detail` follows `title` on
-# the same line. Both may hold inline HTML.
+# `when` is the left-column label; the optional `detail` follows `title`,
+# after a dot.
 [[extra.sections]]
 heading = "Teaching"
 items = [
@@ -55,8 +55,8 @@ items = [
 ]
 +++
 
-Hi! I'm a first-year Ph.D. student in Computer and Information Science at the University of Pennsylvania and a member of the [Schlein Center for Cybersecurity](https://cybersecurity.engineering.upenn.edu/), advised by [Sebastian Angel](https://www.cis.upenn.edu/~sga001/).
+Hi! I'm a first-year Ph.D. student in Computer and Information Science at the University of Pennsylvania, advised by [Sebastian Angel](https://www.cis.upenn.edu/~sga001/), and a member of the [Schlein Center for Cybersecurity](https://cybersecurity.engineering.upenn.edu/).
 
 I'm interested in making computation **provably secure and verifiable** while keeping it practical. More concretely, I work on **proof systems** and on building and deploying them efficiently, drawing on ideas from programming languages, automated reasoning, and hardware acceleration.
 
-Before coming to Penn, I got a master's degree at University College London, where I was advised by [Philipp Jovanovic](https://philippjovanovic.com/) and [Alberto Sonnino](https://albertosonnino.com/). I also spent a year as a B.S. CS exchange student at Georgia Tech.
+Before coming to Penn, I received a master's degree from University College London, where I was advised by [Philipp Jovanovic](https://philippjovanovic.com/) and [Alberto Sonnino](https://albertosonnino.com/). I also spent a year at Georgia Tech as an exchange student in computer science.

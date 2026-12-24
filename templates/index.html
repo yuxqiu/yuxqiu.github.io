@@ -6,21 +6,19 @@
 ", to=" ") | trim | truncate(length=160) }}{% endblock og_description %}
 
 {% block content %}
-<div class="container home">
+<div class="container container--headless home">
   {# The photo floats right of the header and the top of the bio. Its source
      is 3:4, so this crop is the whole photo, at 2x the displayed size. #}
   {% set pic = resize_image(path="img/prof_pic.jpg", width=336, height=448, op="fill", format="webp", quality=85) %}
   <img src="{{ pic.url }}" alt="{{ config.title }}" class="home__photo" width="{{ pic.width }}" height="{{ pic.height }}">
   <header class="home__header">
-    <div class="home__intro">
-      <h1 class="home__name">{{ section.title }}</h1>
-      {% if config.extra.tagline %}
-      <p class="home__tagline">{% for t in config.extra.tagline %}<span class="home__tagline-item">{{ t }}</span>{% if not loop.last %}<span class="home__tagline-sep"> <span aria-hidden="true">·</span> </span>{% endif %}{% endfor %}</p>
-      {% endif %}
-      <ul class="home__links">
-        {% include "partials/home-links.html" %}
-      </ul>
-    </div>
+    <h1 class="home__name">{{ section.title }}</h1>
+    {% if config.extra.tagline %}
+    <p class="home__tagline">{% for t in config.extra.tagline %}<span>{{ t }}</span> {% endfor %}</p>
+    {% endif %}
+    <ul class="home__links">
+      {% include "partials/home-links.html" %}
+    </ul>
   </header>
 
   <div class="home__bio">
@@ -31,13 +29,14 @@
     <h2 class="home__heading" id="publications">Publications</h2>
     <ol class="home__rows">
       {% for pub in section.extra.publications %}
-      <li class="home__row">
-        <span class="home__margin">{{ pub.short }} {{ pub.year }}</span>
+      <li class="home__row label-row">
+        <span class="label-row__label">{{ pub.short }} {{ pub.year }}</span>
         <div>
-          <h3 class="pub__title">{{ pub.title }}</h3>
+          <h3 class="home__pub-title">{{ pub.title }}</h3>
           <p class="home__detail">{{ pub.authors | safe }}</p>
-          <p class="home__detail">
-            <span class="home__faint">{{ pub.venue }}</span>{% for l in pub.links %}<span class="home__sep" aria-hidden="true">·</span><a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.name }}</a>{% endfor %}
+          <p class="home__detail home__line">
+            <span class="home__faint">{{ pub.venue }}</span>
+            {% if pub.links %}{% for l in pub.links %}<a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.name }}</a> {% endfor %}{% endif %}
           </p>
         </div>
       </li>
@@ -50,11 +49,12 @@
     <h2 class="home__heading" id="{{ s.heading | slugify }}">{{ s.heading }}</h2>
     <ul class="home__rows">
       {% for item in s.items %}
-      <li class="home__row">
-        <span class="home__margin">{{ item.when }}</span>
-        <div>
-          <p class="home__title">{{ item.title | safe }}{% if item.detail %}<span class="home__aside"><span class="home__sep" aria-hidden="true">·</span>{{ item.detail | safe }}</span>{% endif %}</p>
-        </div>
+      <li class="home__row label-row">
+        <span class="label-row__label">{{ item.when }}</span>
+        <p class="home__line">
+          <span class="home__title">{{ item.title }}</span>
+          {% if item.detail %}<span class="home__aside">{{ item.detail }}</span>{% endif %}
+        </p>
       </li>
       {% endfor %}
     </ul>

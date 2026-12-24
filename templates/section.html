@@ -22,8 +22,8 @@
       <h2 class="list__year">{{ page.year }}</h2>
       {% set_global current_year = page.year %}
     {% endif %}
-    <div class="list__item">
-      <time class="list__date" datetime="{{ page.date }}">{{ page.date | date(format="%b %d") }}</time>
+    <div class="list__item label-row">
+      <time class="label-row__label" datetime="{{ page.date }}">{{ page.date | date(format="%b %d") }}</time>
       <a class="list__link" href="{{ page.permalink | safe }}">{{ page.title }}</a>
     </div>
   {% endfor %}

@@ -9,9 +9,9 @@ taxonomies = { tags = ["cpp", "concurrency"] }
 
 Before reading this article, make sure you have basic understandings of the following concepts:
 - `std::thread`: how to create a thread, how to deal with a running thread, how the parameters are used in thread constructor
-- `std::mutex`, `std::lock_guard`, `std::unique_lock`: the differences between those three and the benefits of the later two
-- `std::condition_variable`:
-- `std::future`, `std::promise`: the relation between a `future` and a `promise`, how to construct them, can they be copied/moved constructed/assigned, the mechanisms behind `std::future` and `std::promise`
+- `std::mutex`, `std::lock_guard`, `std::unique_lock`: the differences between those three and the benefits of the latter two
+- `std::condition_variable`
+- `std::future`, `std::promise`: the relation between a `future` and a `promise`, how to construct them, can they be copy/move constructed/assigned, the mechanisms behind `std::future` and `std::promise`
 - `std::function`: what is it, mechanisms of type erasure
 - `std::move`, `std::forward`: move semantics, universal reference, perfect forwarding
 - meta-programming: understand `if constexpr`, have basic ideas of type_traits
@@ -19,7 +19,7 @@ Before reading this article, make sure you have basic understandings of the foll
 
 ## Overview
 
-Last night, I read an article in which a guy talked about how to implement a ThreadPool in C++. However, I wasn't happy with his implementation because he used some unnecessary dynamic memory allocation: 1 for `package_task` with `shared_ptr`, 1 for the mechanisms behind `std::future` (unavoidable), 2 for a list of threads and a list of tasks (unavoidable), 1 for every `std::function` used (unavoidable) and etc. The one that I really want to get rid of is the allocation for `package_task`. Considering I have never made a thread pool in C++, I decide to write it today.
+Last night, I read an article in which a guy talked about how to implement a ThreadPool in C++. However, I wasn't happy with his implementation because he used some unnecessary dynamic memory allocation: 1 for `packaged_task` with `shared_ptr`, 1 for the mechanisms behind `std::future` (unavoidable), 2 for a list of threads and a list of tasks (unavoidable), 1 for every `std::function` used (unavoidable), etc. The one that I really want to get rid of is the allocation for `packaged_task`. Considering I have never made a thread pool in C++, I decided to write one today.
 
 So my goal for this thread pool is:
 - use dynamic memory allocation as little as possible
@@ -31,14 +31,14 @@ And, for the thread pool, it should at least support these APIs:
 - `Stop`: stops the thread pool immediately, regardless of whether there are any outstanding tasks in the queue.
 - `Enqueue`: push a task into the task list
 - `~ThreadPool`: if the thread pool is not stopped, call `Stop`
-- Cannot be copied/moved constructed/assigned
+- Cannot be copy/move constructed/assigned
 
 My ideas about how to implement this thread pool:
 - a thread pool with the specified number of threads is initialized
 - these threads will wait (mutex, condition_variable) until a task appears in the queue
    1. if notified, execute the task
    2. acquire a new task after finishing
-   3. if there is no more task, wait
+   3. if there is no more tasks, wait
 - users can enqueue task into the list (mutex, function, promise, future, lambda)
    1. user's function will be encapsulated with parameters together to form a new callable
    2. the callable will be stored inside `std::function`
@@ -50,11 +50,11 @@ However, when I started to implement it, many problems suddenly appeared.
 
 ### Get Return Type of a Callable
 
-The first question is how to correctly resolve the return type?
+The first question is how to correctly resolve the return type.
 
 First, we need a return type for the `Enqueue` function since we need to have a template argument for `std::future`. We can easily solve this by using automatic return type deduction introduced in C++14 (just use `auto` for the return type).
 
-Then, as we are dealing with a callable type, which can be a lambda, a function pointer or an object with overloaded `operator()`, we need a generic way to get its return type. That's the use case of `std::invoke_result`. By passing the type of the callable and the type of the arguments, we can easily get the returned type from it. This is introduced since C++17.
+Then, as we are dealing with a callable type, which can be a lambda, a function pointer or an object with overloaded `operator()`, we need a generic way to get its return type. That's the use case of `std::invoke_result`. By passing the type of the callable and the type of the arguments, we can easily get the returned type from it. This was introduced in C++17.
 
 ```c++
 // an example of std::invoke_result
@@ -106,11 +106,11 @@ auto a_new_callable = std::bind(std::forward<F>(func), std::forward<Args>(args).
 
 ### move-only-function
 
-Things don't go well as expected. It seems that I understand why people use an additional dynamic memory allocation for the `std::promise` or the `std::package_task`. It's because these two types are not copyable.
+Things didn't go as well as expected. Now I understand why people use an additional dynamic memory allocation for the `std::promise` or the `std::packaged_task`. It's because these two types are not copyable.
 
 The fact that they are not copyable causes a huge problem when we want to construct a `std::function` by using a lambda that captures them. Because they are not copyable, the resulting lambda is also not copyable. However, `std::function` is supposed to be copyable, and it has a copy constructor. Therefore, we fail to instantiate the template.
 
-The solution to this problem is to use something called `std::move_only_function` introduced in C++23 (Thanks Jason Turner! I know this because I watched your video). Compared with the `std::function`, `std::move_only_function`, as its name suggests, can only be moved. Therefore, we could safely capture movable object in our lambda.
+The solution to this problem is to use something called `std::move_only_function` introduced in C++23 (Thanks Jason Turner! I know this because I watched your video). Compared with the `std::function`, `std::move_only_function`, as its name suggests, can only be moved. Therefore, we could safely capture movable objects in our lambda.
 
 However, it's a C++23 feature, and I don't want the user of my thread pool to install a `trunk` compiler just for the `std::move_only_function`. So, I decide to provide a very naive implementation for `std::move_only_function`. But people who can use `c++2b` should definitely use their `std::move_only_function`. Therefore, I decide to use feature-test macro to help me do this.
 
@@ -123,7 +123,7 @@ However, it's a C++23 feature, and I don't want the user of my thread pool to in
 #endif
 ```
 
-To understand how to implement the `std::move_only_function`, I recommend you to watch this great talk [Back to Basics: Type Erasure - Arthur O'Dwyer - CppCon 2019](https://www.youtube.com/watch?v=tbUCHifyT24) by Arthur. You will learn what affordances are, how to implement hand-crafted type-erased classes, and how to rely on the v-table mechanism to implement type-erased classes.
+To understand how to implement the `std::move_only_function`, I recommend watching this great talk [Back to Basics: Type Erasure - Arthur O'Dwyer - CppCon 2019](https://www.youtube.com/watch?v=tbUCHifyT24) by Arthur. You will learn what affordances are, how to implement hand-crafted type-erased classes, and how to rely on the v-table mechanism to implement type-erased classes.
 
 This is my naive implementation of `std::move_only_function`:
 
@@ -184,7 +184,7 @@ Do notice that there is a very interesting trick about taking `Signature` as a t
 
 ## The final code
 
-The final implementation is shown below. You can also find it on [Github](https://github.com/yuxqiu/garden/tree/main/2023-02-05-threadpool).
+The final implementation is shown below. You can also find it on [GitHub](https://github.com/yuxqiu/garden/tree/main/2023-02-05-threadpool).
 
 ```c++
 #include <condition_variable>
@@ -332,7 +332,7 @@ public:
 
 ## Benchmark
 
-I create a simple benchmark for my implementation. I compare it with one of the most famous [implementation](https://github.com/bshoshany/thread-pool) in Github.
+I create a simple benchmark for my implementation. I compare it with one of the most famous [implementations](https://github.com/bshoshany/thread-pool) on GitHub.
 
 The benchmark code is something like this:
 
@@ -398,7 +398,7 @@ auto main() -> int {
 }
 ```
 
-I have plotted a graph for the benchmark results and it looks very good. (All the code are compiled with `-Ofast`).
+I have plotted a graph for the benchmark results and it looks very good. (All the code is compiled with `-Ofast`).
 
 ![Bar chart comparing runtime in milliseconds of this ThreadPool versus BS::thread_pool_light across 100 to 1,000,000 tasks, showing nearly identical performance at every scale](/img/blog/2023/01/threadpool-benchmark.svg)
 
@@ -423,9 +423,9 @@ So, it's roughly 1.1 times faster than bs's implementation.
 
 ## Improvements
 
-There are certainly many rooms for improvements.
+There are certainly much room for improvement.
 
-- One can argue that the API is far less than enough as it provides no way to inspect the number of tasks and threads. In addition, there is not enough customisability: the user cannot decide how to start the thread (in detached mode or joined mode).
+- One can argue that the API is far from enough as it provides no way to inspect the number of tasks and threads. In addition, there is not enough customisability: the user cannot decide how to start the thread (in detached mode or joined mode).
 
 - The task queue can be implemented via some lock-free mechanisms. To further reduce the contention, we can even create a queue for every thread and implement work-stealing mechanism.
 

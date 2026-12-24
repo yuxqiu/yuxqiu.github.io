@@ -9,9 +9,9 @@
   {{ <page_header title="Tags"/> }}
   <div class="list__group">
     {% for term in terms %}
-    <div class="list__item">
+    <div class="list__item label-row">
+      <span class="label-row__label">{{ term.pages | length }}</span>
       <a class="list__link" href="{{ term.permalink | safe }}">{{ term.name }}</a>
-      <span class="list__date">{{ term.pages | length }}</span>
     </div>
     {% endfor %}
   </div>

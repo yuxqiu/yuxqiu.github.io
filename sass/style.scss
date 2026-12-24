@@ -120,6 +120,9 @@
 
 // Breakpoints (SCSS variables — CSS vars can't be used in @media queries)
 $bp-ultra-narrow: 340px; // stack/wrap layout for extremely small screens
+// .label-row stacks below this: the content beside the label column would be
+// under ~360px (500px − 32px page padding − 88px label − 16px gap).
+$bp-row-stack: 500px;
 
 // Reset link styling for UI elements (nav, footer, tags, etc.)
 @mixin link-reset {
@@ -140,6 +143,46 @@ $bp-ultra-narrow: 340px; // stack/wrap layout for extremely small screens
 @mixin callout-base {
   background-color: var(--ivory);
   border-radius: 0 var(--sp-1) var(--sp-1) 0;
+}
+
+// A row of short items separated by middots ("CV · Scholar · GitHub") that
+// wraps as one block: no line starts or ends with a dot, and wrapped lines
+// sit as close as lines of text. Each item draws its dot centred in the
+// 1rem gap before it; `overflow-x: clip` cuts off the dot of every line's
+// first item, whose gap lies outside the row's left edge.
+//
+// The row's box reaches $focus-reach past that edge (padding, with the row
+// shifted left by as much) so a focused first item keeps the left side of
+// its :focus-visible ring. The shift is relative positioning, not a negative
+// margin: rows beside the floated homepage photo are laid out in the space
+// next to the float, which ignores negative margins. The clipped dot still falls outside: its right edge
+// sits half the gap (8px) minus half the glyph (~2–3px) left of the item,
+// beyond the 4px reach.
+$focus-reach: 4px; // :focus-visible outline (2px) + outline-offset (2px)
+
+@mixin dot-separated {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--sp-4);
+  row-gap: 0;
+  overflow-x: clip;
+  position: relative;
+  left: -$focus-reach;
+  padding-left: $focus-reach;
+
+  > * {
+    position: relative;
+
+    &::before {
+      // Empty alt text: the dot is decoration, not read by screen readers.
+      content: "·" / "";
+      position: absolute;
+      left: calc(var(--sp-4) / -2);
+      transform: translateX(-50%);
+      color: var(--warm-300);
+    }
+  }
 }
 
 // Ultra-narrow: tighten line-height so wrapped flex rows don't have
@@ -377,9 +420,9 @@ a {
   }
 }
 
-// Mobile nav: tighten the gap between links. With only two nav items
-// (Blog, Misc) the row fits at full size down to the
-// ultra-narrow breakpoint, where it stacks — so no font shrinking needed.
+// Mobile nav: tighten the gap between links. The few nav items fit at full
+// size down to the ultra-narrow breakpoint, where the nav stacks — so no font
+// shrinking needed.
 @media (max-width: 600px) {
   .site-nav {
     &__brand {
@@ -496,6 +539,14 @@ h4 {
 h5,
 h6 {
   font-size: var(--fs-body);
+}
+
+// Emphasis (the bio's key phrases, the owner's name in author lists) at
+// semibold, a Kami exception like publication titles, instead of the
+// browser's 700.
+strong,
+b {
+  font-weight: var(--fw-sans-s);
 }
 
 // Prose lists — scoped to content containers so list indentation never
@@ -678,12 +729,34 @@ figcaption {
 // 8. Page-specific styles
 // ---------------------------------------------------------------------------
 
-// Home: header, bio, then sections (Publications, Teaching, …) whose rows
-// hang a short label (venue and year, dates) in a left column, like the blog
-// list's date column.
+// A row with a short faint label (a date, venue and year, a count) in a
+// fixed left column and its content beside it; stacked on phones. Used by
+// the homepage sections, the blog list and the tag pages, so their label
+// columns line up.
+.label-row {
+  display: grid;
+  // 5.5rem fits the longest label at --fs-micro ("Dec 05, 2022", "ORSUM 2023").
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  column-gap: var(--sp-4);
+  align-items: baseline;
+
+  @media (max-width: $bp-row-stack) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--sp-1);
+  }
+
+  &__label {
+    font-family: var(--font-sans);
+    font-size: var(--fs-micro);
+    color: var(--text-faint);
+    line-height: var(--lh-label);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// Home: header, bio, then sections (Publications, Teaching, …) of
+// .label-rows.
 .home {
-  --margin-col: 5.5rem; // same width as .list__date, so the columns line up
-  margin-top: var(--sp-12);
   margin-bottom: var(--sp-12);
 
   &__header {
@@ -691,7 +764,9 @@ figcaption {
   }
 
   // Portrait floated right; the header and the bio's first lines wrap around
-  // it. The top margin lines its edge up with the name's cap height.
+  // it. Below a 680px viewport the bio beside the full-size photo would drop
+  // under ~450px (648px content − 168px photo − 32px gap at 680), so the
+  // photo shrinks and sits beside the header only.
   &__photo {
     float: right;
     width: 168px;
@@ -702,9 +777,7 @@ figcaption {
     // Kami "ring shadow" — depth from a warm ring, not a hard drop shadow.
     box-shadow: 0 0 0 1px var(--warm-200);
 
-    // Phones: small enough that the link row (~230px with the tighter gap
-    // below) still fits on one line beside it on a 390px screen.
-    @media (max-width: 540px) {
+    @media (max-width: 680px) {
       width: 96px;
       height: 128px;
       margin-left: var(--sp-4);
@@ -714,10 +787,6 @@ figcaption {
   // Sections start below the photo even when the bio is short.
   &__section:first-of-type {
     clear: right;
-  }
-
-  &__intro {
-    min-width: 0;
   }
 
   &__name {
@@ -732,6 +801,7 @@ figcaption {
   }
 
   &__tagline {
+    @include dot-separated;
     font-family: var(--font-sans);
     font-size: var(--fs-small);
     font-weight: var(--fw-sans-m);
@@ -739,63 +809,18 @@ figcaption {
     line-height: var(--lh-label);
     margin: var(--sp-2) 0 0 0;
     letter-spacing: 0.01em;
-
-    // Narrow phones: one topic per line instead of wrapping mid-list and
-    // leaving a dangling "·" at a line end. The one-line tagline (~268px in
-    // Inter) stops fitting beside the 96px photo below ~410px viewport;
-    // 430px leaves headroom for wider fallback fonts.
-    @media (max-width: 430px) {
-      &-item {
-        display: block;
-      }
-
-      &-sep {
-        display: none;
-      }
-    }
   }
 
-  // Link row with middot separators (Kami-style "·").
   &__links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--sp-3);
-    margin: var(--sp-3) 0 0;
-    padding: 0;
+    @include dot-separated;
+    margin-top: var(--sp-3);
     list-style: none;
-    @include ultra-narrow-tight;
-
-    @media (max-width: 540px) {
-      gap: var(--sp-2);
-    }
-
-    li {
-      display: flex;
-      align-items: center;
-      gap: var(--sp-3);
-      margin: 0;
-
-      @media (max-width: 540px) {
-        gap: var(--sp-2);
-      }
-
-      &:not(:last-child)::after {
-        content: "·";
-        color: var(--warm-300);
-      }
-    }
+    line-height: var(--lh-label);
 
     a {
       font-family: var(--font-sans);
       font-size: var(--fs-small);
       font-weight: var(--fw-sans-m);
-      border-bottom: none;
-      color: var(--accent);
-
-      &:hover {
-        border-bottom: 1px solid var(--accent);
-      }
     }
   }
 
@@ -803,7 +828,7 @@ figcaption {
     margin-top: var(--sp-10);
   }
 
-  // Section heading: a small label over a hairline, like .list__year.
+  // Section heading: a small uppercase label over a hairline.
   &__heading {
     font-family: var(--font-sans);
     font-weight: var(--fw-sans-m);
@@ -817,43 +842,30 @@ figcaption {
     border-bottom: 1px solid var(--border);
   }
 
-  // Rows with a label (venue and year, dates, area) in the left column;
-  // stacked on phones, where titles need the full width.
+  // Section rows (.label-row); spacing between them.
   &__rows {
     list-style: none;
-    margin: 0;
-    padding: 0;
   }
 
   &__row {
-    display: grid;
-    grid-template-columns: var(--margin-col) minmax(0, 1fr);
-    column-gap: var(--sp-4);
-    align-items: baseline;
     margin-bottom: var(--sp-4);
     @include last-child-flush;
-
-    @media (max-width: 500px) {
-      grid-template-columns: minmax(0, 1fr);
-      row-gap: var(--sp-1);
-    }
   }
 
-  &__margin {
-    font-family: var(--font-sans);
-    font-size: var(--fs-micro);
-    color: var(--text-faint);
-    line-height: var(--lh-label);
-    font-variant-numeric: tabular-nums;
-  }
-
-  &__title {
+  &__title,
+  &__pub-title {
     font-family: var(--font-serif);
     font-weight: var(--fw-serif);
     font-size: var(--fs-body);
     line-height: var(--lh-dense);
     color: var(--text);
     margin: 0;
+  }
+
+  // Kami's one bold exception: publication titles at 600.
+  &__pub-title {
+    font-weight: 600;
+    line-height: var(--lh-tight);
   }
 
   &__detail {
@@ -864,7 +876,13 @@ figcaption {
     margin: var(--sp-1) 0 0;
   }
 
-  // Secondary text after a one-line row's title (institution, year).
+  // A dot-separated line within a row: a publication's venue and links, or
+  // a one-line row's title and its aside.
+  &__line {
+    @include dot-separated;
+  }
+
+  // Secondary text after a one-line row's title (institution).
   &__aside {
     font-family: var(--font-sans);
     font-size: var(--fs-small);
@@ -875,17 +893,15 @@ figcaption {
     color: var(--text-faint);
   }
 
-  &__sep {
-    color: var(--warm-300);
-    margin: 0 var(--sp-2);
-  }
-
-  :is(&__title, &__detail) a {
+  // Header and publication links: ink blue, underlined on hover. The border
+  // is always there (transparent at rest) so hovering doesn't add a pixel of
+  // height and shift the rows below.
+  :is(&__links, &__detail) a {
     color: var(--accent);
-    border-bottom: none;
+    border-bottom: 1px solid transparent;
 
     &:hover {
-      border-bottom: 1px solid var(--accent);
+      border-bottom-color: var(--accent);
     }
   }
 }
@@ -958,16 +974,6 @@ figcaption {
   margin-bottom: var(--sp-12);
 }
 
-// Publication titles on the homepage; the row layout is in .home.
-.pub__title {
-  font-family: var(--font-serif);
-  font-weight: 600;
-  font-size: var(--fs-body);
-  line-height: var(--lh-tight);
-  color: var(--text);
-  margin: 0;
-}
-
 // Index / list pages — year groups and item rows
 .list {
   &__group {
@@ -985,29 +991,9 @@ figcaption {
     border-bottom: 1px solid var(--border);
   }
 
+  // Spacing between rows (.label-row).
   &__item {
-    display: flex;
-    align-items: baseline;
-    gap: var(--sp-4);
     padding: var(--sp-2) 0;
-
-    @media (max-width: 500px) {
-      flex-direction: column;
-      gap: var(--sp-1);
-      padding: var(--sp-2) 0;
-    }
-  }
-
-  &__date {
-    font-family: var(--font-sans);
-    font-size: var(--fs-micro);
-    color: var(--text-faint);
-    flex-shrink: 0;
-    width: 5.5rem;
-
-    @media (max-width: 500px) {
-      width: auto;
-    }
   }
 
   &__link {

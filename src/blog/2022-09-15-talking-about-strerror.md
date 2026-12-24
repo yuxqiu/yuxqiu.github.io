@@ -5,7 +5,7 @@ taxonomies = { tags = ["c", "cpp"] }
 +++
 
 
-If you have ever used C/C++ before, you must know a very important global variable `errno` (though it can be a macro). Through this variable, we can get information about the library function call (whether it succeeds? If it fails, what's the type of error?). However, `errno` is just a number, and we want to interpret its meaning. Thus, we need some functions for us to "interpret" it. That's the reason why `strerror` exists.
+If you have ever used C/C++ before, you must know a very important global variable, `errno` (though it can be a macro). Through this variable, we can get information about the library function call (whether it succeeds? If it fails, what's the type of error?). However, `errno` is just a number, and we want to interpret its meaning. Thus, we need some functions for us to "interpret" it. That's the reason why `strerror` exists.
 
 ## What is `strerror`
 
@@ -24,11 +24,11 @@ The description is very vague, but we do know
 Let's read the rest of the description:
 >The returned string must not be modified by the program but may be overwritten by a subsequent call to the `strerror` function. `strerror` is not required to be thread-safe. Implementations may be returning different pointers to static read-only string literals or may be returning the same pointer over and over, pointing at a static buffer in which `strerror` places the string.
 
-So, why the string returned may be overwritten by subsequent calls? To better understand it, let's imagine you need to implement a function that maps some integers to error messages. What would you do? I believe most of you, including me, will define some `const char*` strings as messages and returns one of them to the user. As far as I know, most implementations simply return a `const char*` to the user.
+So, why may the returned string be overwritten by subsequent calls? To better understand it, let's imagine you need to implement a function that maps some integers to error messages. What would you do? I believe most of you, including me, will define some `const char*` strings as messages and return one of them to the user. As far as I know, most implementations simply return a `const char*` to the user.
 
-So, where does the possible overwriting come from? Let's look at the signature again `char* strerror( int errnum );`. It's the `errnum`. Remember, we could pass anything that is an `int` to this function. What would happen if we pass an integer, not in the range of the `errno`? (Clearly, your system doesn't have that many error types).
+So, where does the possible overwriting come from? Let's look at the signature again `char* strerror( int errnum );`. It's the `errnum`. Remember, we could pass anything that is an `int` to this function. What would happen if we pass an integer outside the range of `errno`? (Clearly, your system doesn't have that many error types).
 
-Let's see what would happen with the following programs:
+Let's see what would happen with the following program:
 
 ```c
 #include <stdio.h>
@@ -41,7 +41,7 @@ int main(void){
 
 ```
 
-In my macOS Monterey 12.6, I get `Unknown error: -1`. You can see that it outputs the integer that we pass to the function.
+On my macOS Monterey 12.6, I get `Unknown error: -1`. You can see that it outputs the integer that we pass to the function.
 
 If you are familiar with C, you may immediately realize how we could implement it: a static buffer inside this function with some predefined `const char*` message strings. If we have a valid `errnum`, we return one of the message strings; otherwise, we construct one inside our buffer and return the address of the buffer.
 
@@ -57,7 +57,7 @@ So, how could we mitigate this (before C11) if we want a portable version of `st
 - Create a wrapper function and use a `mutex`. There are two possible implementations:
     - Before releasing the `mutex`, copy the string into a dynamically allocated buffer. This method requires the user to free the returned result.
     - Accept a user-provided buffer as a parameter and take in another parameter which is the size of the buffer. Copy the string into the buffer based on the given size.
-- You could use `sys_nerr` and `sys_errlist`. The first argument is the length of the `sys_errlist`, and the second is an array that stores pointers to error messages. The detailed usage is not provided here because it is "deprecated and declared inconsistently" in some systems[^2].
+- You could use `sys_nerr` and `sys_errlist`. The first is the length of the `sys_errlist`, and the second is an array that stores pointers to error messages. The detailed usage is not provided here because it is "deprecated and declared inconsistently" in some systems[^2].
 - Use `strerror_r` (which is another evil function)
 
 [^2]: [Mac OS X manual page for strerror(3)](https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man3/strerror.3.html)
@@ -81,11 +81,11 @@ printf("foobar failed: %s\n", buf);
 
 ## Solution after C11
 
-We finally see some great news since C11. We now have a improvded function in C standards: `errno_t strerror_s( char *buf, rsize_t bufsz, errno_t errnum );`
+We finally see some great news since C11. We now have an improved function in the C standard: `errno_t strerror_s( char *buf, rsize_t bufsz, errno_t errnum );`
 
 >...The message is copied into user-provided storage `buf`. No more than `bufsz-1` bytes are written, and the buffer is always null-terminated. If the message had to be truncated to fit the buffer and `bufsz` is greater than 3, then only `bufsz-4` bytes are written, and the characters "..." are appended before the null terminator.
 
-So, use this function if your project uses `C11` or above.
+So, use this function if your project uses `C11` or above (note that it is part of C11's optional Annex K, which glibc and most other C libraries don't provide).
 
 ## What about C++?
 

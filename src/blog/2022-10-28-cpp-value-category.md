@@ -9,7 +9,7 @@ taxonomies = { tags = ["cpp"] }
 
 > Source: [Where is the return object stored?](https://stackoverflow.com/questions/41910764/where-is-the-return-object-stored)
 
-Usually, allocated spaces are on the caller's stack. But this varies across ABI. So, in C++, compiling using the same compiler is the only way to avoid the ABI problem. C has a relatively more consistent ABI across different compilers.
+Usually, allocated spaces are on the caller's stack. But this varies across ABIs. So, in C++, compiling using the same compiler is the only way to avoid the ABI problem. C has a relatively more consistent ABI across different compilers.
 
 ## Understanding xvalue and prvalue
 
@@ -17,7 +17,7 @@ Usually, allocated spaces are on the caller's stack. But this varies across ABI.
 >
 > PPT: [Kris-van-Rens-Understanding-Value-Categories.pdf](http://becpp.org/blog/wp-content/uploads/2021/07/Kris-van-Rens-Understanding-Value-Categories.pdf)
 
-- Before C++11, xvalue and prvalue are similar: we could steal resources from both of them, and they could both bind by the rvalue reference.
+- Before C++11, xvalue and prvalue are similar: we could steal resources from both of them, and they could both bind to the rvalue reference.
     - The famous diagram illustrates their differences
 
         ![Diagram of C++ value category taxonomy: a 2x2 grid crossing has-ID vs has-no-ID and can-steal-resources vs cannot-steal-resources, placing xvalue, prvalue, rvalue, lvalue, and glvalue](/img/blog/2022/10/1667134809024.png)
@@ -41,7 +41,7 @@ Usually, allocated spaces are on the caller's stack. But this varies across ABI.
         - Without materialization, we can feel free to construct the class in place in memory instead of calling copy/move constructors
         - Temporary materialization occurs when
             - Accessing a member of a prvalue
-            - Binding a reference to a prvalue (this is how `T &&` help us steal the resources)
+            - Binding a reference to a prvalue (this is how `T &&` helps us steal the resources)
             - Applying sizeof or typeid to a prvalue
 
                 ```c++
@@ -67,7 +67,7 @@ Usually, allocated spaces are on the caller's stack. But this varies across ABI.
 > RVO and NRVO are unofficial terms used by people.
 
 - URVO/RVO
-    - Refers to the returning of temporary objects from a function. Guarantee to be optimized by C++17 rules.
+    - Refers to the returning of temporary objects from a function. Guaranteed to be optimized by C++17 rules.
 - NRVO
     - Refers to the returning of named objects from a function.
     - Have different cases
@@ -75,7 +75,7 @@ Usually, allocated spaces are on the caller's stack. But this varies across ABI.
         - Return static variable => NO
         - Return the named variable inside a function with conditions, and the returned values are of different names => NO (the compiler doesn't know how to put them into the returned space)
         - Return subclasses => NO (cannot be put into the returned space, must be copied or moved)
-        - Return arguments => NO (arguments are already in their position. whether or not a function decides to do copy elision is the function's decision, the caller doesn't need to know this -- think about the translational unit)
+        - Return arguments => NO (arguments are already in their position. Whether or not a function decides to do copy elision is the function's decision, the caller doesn't need to know this -- think about the translation unit)
     - In summary, RVO does not work when there’s no control over the physical location of the object.
     - When even NRVO is not possible, it will cause an implicit move
         - Sometimes, if NRVO is possible, DO NOT use a std::move in the return because this disables the NRVO

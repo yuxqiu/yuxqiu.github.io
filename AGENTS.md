@@ -65,7 +65,7 @@ Paper assets are vendored into `static/pdf/papers/<yyyy>-<slug>/` (one directory
 - `base.html` — master template (nav, footer, head, skip-link). Nav links come from `zola.toml` `[extra] nav` array. Head emits a canonical link and OG/Twitter meta tags with site-wide defaults; child templates override them via the `title`, `description`, `og_type`, `og_title`, `og_description` blocks (Tera blocks don't share scope across each other or with top-level `{% set %}`, so each block must recompute its own value rather than reusing a variable).
 - `partials/macros.html` — Tera macros. Currently exports `page_header(title, desc="", meta="", tags=[])`, the unified page title header used by all page templates via `{% import "partials/macros.html" as m %}`.
 - `partials/social-links.html` / `partials/home-links.html` — two deliberately different link lists, not a shared partial: `social-links.html` (GitHub, LinkedIn, Keybase, RSS) is included by `base.html`'s footer; `home-links.html` (CV, Scholar, GitHub, LinkedIn, Email) is included by `index.html`'s homepage link row. Some links (Keybase, RSS) are intentionally footer-only and others (CV, Scholar, Email) intentionally homepage-only — this is a curated split per page, not drift to fix by merging them into one list.
-- `index.html` — homepage: name, tagline and links, with a 3:4 portrait floated right of them and the top of the bio; bio; Publications (from `src/_index.md`'s `extra.publications`); then one section per `extra.sections` entry (`heading`, and `items` of `{ when, title, detail? }`, each one line). Section rows hang a short label (venue and year, dates) in a left column the width of the blog list's date column. Blog posts are deliberately not listed on the homepage.
+- `index.html` — homepage: name, tagline and links, with a 3:4 portrait floated right of them and the top of the bio; bio; Publications (from `src/_index.md`'s `extra.publications`); then one section per `extra.sections` entry (`heading`, and `items` of `{ when, title, detail? }`, each one line). Section rows are `.label-row`s: a short label (venue and year, dates) in the same left column as the blog list's dates. Blog posts are deliberately not listed on the homepage.
 - `section.html` — blog listing, grouped by year.
 - `blog-page.html` — individual blog post.
 - `page.html` — generic page (Misc page).
@@ -77,13 +77,13 @@ Paper assets are vendored into `static/pdf/papers/<yyyy>-<slug>/` (one directory
 `sass/style.scss` — single file, ~1300 lines, organized in numbered sections:
 
 1. **Design tokens** (`:root`) — colors, fonts, type scale, spacing, layout. All values flow through semantic mappings (`--text`, `--accent`, `--border`, etc.). Heading sizes, and the space around headings in prose (see Prose flow), come from one modular scale: `--s-3`…`--s3` = body × `--ratio`^n (h1–h3 = s3–s1, h4 = body × √ratio). Change `--ratio` to retune them all; page chrome (`.page-title`, `.list__year`) keeps its own `--sp-*` margins.
-2. **Mixins** — `link-reset`, `last-child-flush`, `callout-base` for repeated patterns.
+2. **Mixins** — `link-reset`, `last-child-flush`, `callout-base` for repeated patterns, and `dot-separated`, the one rule for middot-separated rows (homepage tagline, links, each publication's venue · links, and each one-line row's title · aside): items wrap as whole units, no line starts or ends with a dot, wrapped lines sit as close as lines of text, the dots are hidden from screen readers, and a focused first item keeps its whole focus ring.
 3. **Reset & base** — universal reset, body defaults.
 4. **Layout** — `.container` (680px reading width), `.container--wide` (820px).
 5. **Navigation** — sticky header, BEM-named `.site-nav__*`.
 6. **Footer** — `.site-footer__*`.
 7. **Typography elements** — headings, code, blockquotes, tables, footnotes, images.
-8. **Page-specific** — `.page-header`/`.page-title` (unified), `.home__*` (including the homepage section rows), `.post__*`, `.pubs`/`.pub__*` (homepage publications), `.list__*`.
+8. **Page-specific** — `.page-header`/`.page-title` (unified), `.label-row` (a faint label in a fixed left column with content beside it, stacked on phones; shared by the homepage sections, the blog list and the tag pages), `.home__*`, `.post__*`, `.list__*`.
 9. **GitHub alert styles** — `.markdown-alert-{note,tip,important,warning,caution}`, proof-end, sidenote.
 10. **KaTeX adjustments** — display-math overflow, colors. `base.html` loads `katex.min.css` before `style.css`, so the site's rules win ties with KaTeX's.
 11. **Travel map** — SVG world map styling.
@@ -98,7 +98,7 @@ The site follows the [Kami](https://github.com/tw93/Kami) design system:
 - **Parchment background** `#f5f4ed`, never pure white
 - **Single accent**: ink blue `#1B365D`, ≤5% of page area
 - **All grays warm-toned** (yellow-brown undertone), no cool blue-gray
-- **Serif weight locked at 500**, no bold (except publication titles which use 600)
+- **Serif weight locked at 500**, no bold, with two exceptions at 600: publication titles, and `strong`/`b` emphasis (the homepage bio's key phrases, the owner's name in author lists)
 - **Line heights**: headlines 1.1–1.3, dense 1.4–1.45, reading 1.5–1.55. Never 1.6+
 - **No italics** anywhere
 - **Depth via ring/whisper shadow**, not hard drop shadows
@@ -115,4 +115,4 @@ The site follows the [Kami](https://github.com/tw93/Kami) design system:
 - Build settings (sass compilation, feeds, sitemap)
 - Taxonomies (tags)
 - Markdown rendering options
-- `[extra]` section: author, tagline (array of topics — joined with " · ", stacked one per line below 430px), social links, CV path, and `nav` array for navigation links
+- `[extra]` section: author, tagline (array of topics, shown as a " · "-separated row that wraps between topics), social links, CV path, and `nav` array for navigation links

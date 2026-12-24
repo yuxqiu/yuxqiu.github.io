@@ -8,8 +8,8 @@ taxonomies = { tags = ["concurrency", "cpp", "java"] }
 ## Java Memory Model
 
 For an object to be safely shared across different threads (visibility), it needs to be
-- immutable, which JVM guarantees all the fields initialized before constructor exits
-- effective immutable + safely published
+- immutable: the JVM guarantees all final fields are initialized before the constructor exits
+- effectively immutable + safely published
 - mutable + safely published + synchronization mechanism
 
 ### Immutable Object and Safe Publishing
@@ -19,7 +19,7 @@ For an object to be safely shared across different threads (visibility), it need
 - Safely published means
     - The object is statically initialized
     - The reference of the object is put into `final`
-    - The reference of the object is put into `volatile`: all the writes to the object directly writes to the memory instead of staying in cache
+    - The reference of the object is put into `volatile`: all the writes to the object directly write to the memory instead of staying in cache
     - Storing a reference to it into a field that is properly guarded by a lock
 
 
@@ -55,8 +55,8 @@ For an object to be safely shared across different threads (visibility), it need
     - [What is sequenced-before?](https://en.cppreference.com/w/cpp/language/eval_order#Rules)
     - So, consider the Java example in C++ context. We have different possibilities when we apply `volatile` to these two variables, see [compiler explorer](https://gcc.godbolt.org/z/hYM96r9r6) (Notice, C++ `volatile` cannot be used to address the synchronization problem in this example.)
         - If both variables are non-volatile, they can be reordered
-        - If one of them are volatile, they can still be reordered (as the writes to another variable is not a visible side effect)
-        - If two of them are volatile, the order must be respected based on sequence-before rules
+        - If one of them is volatile, they can still be reordered (as the write to the other variable is not a visible side effect)
+        - If both of them are volatile, the order must be respected based on sequence-before rules
 
 [^reordering-1]: [Java Volatile Keyword](https://jenkov.com/tutorials/java-concurrency/volatile.html)
 [^reordering-2]: [cv (const and volatile) type qualifiers](https://en.cppreference.com/w/cpp/language/cv)
@@ -82,7 +82,7 @@ For an object to be safely shared across different threads (visibility), it need
 - `volatile` in C++
     - > Within a thread of execution, accesses (reads and writes) through volatile glvalues cannot be reordered past observable side-effects (including other volatile accesses) that are sequenced-before or sequenced-after within the same thread, but this order is not guaranteed to be observed by another thread, since volatile access does not establish inter-thread synchronization. [^execution-4]
     - It's mainly used to deal with signal handling
-    - It's not intended to use for inter-thread communication (sequence-before is used to describe execution within one thread). Inter-thread communication should consider the memory fence or mutex.
+    - It's not intended to be used for inter-thread communication (sequence-before is used to describe execution within one thread). Inter-thread communication should consider the memory fence or mutex.
     - See [guarantees not provided by volatile](https://wiki.sei.cmu.edu/confluence/display/c/CON02-C.+Do+not+use+volatile+as+a+synchronization+primitive) for more details
 
 
@@ -92,5 +92,5 @@ For an object to be safely shared across different threads (visibility), it need
 ## More resources
 
 - [An example of unsafe publishing](https://stackoverflow.com/questions/51695962/does-object-construction-guarantee-in-practice-that-all-threads-see-non-final-fi)
-- [Why unsafe publishing can occur?](https://stackoverflow.com/questions/16107683/improper-publication-of-java-object-reference)
+- [Why can unsafe publishing occur?](https://stackoverflow.com/questions/16107683/improper-publication-of-java-object-reference)
 - [When to use volatile with multi threading?](https://stackoverflow.com/questions/4557979/when-to-use-volatile-with-multi-threading)

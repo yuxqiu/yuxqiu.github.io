@@ -7,7 +7,7 @@ taxonomies = { tags = ["cpp"] }
 
 ## Introduction
 
-The aim of this article is to provide an axiomatic way of understanding `memcpy` and the undefined behaviour associated with it.
+The aim of this article is to provide an axiomatic way of understanding `memcpy` and the undefined behavior associated with it.
 
 Before talking about the `memcpy`, it's necessary to understand
 - some basics about C++ Standard Library
@@ -70,14 +70,14 @@ More about Strict Aliasing
 
 - [What is a trap representation](https://stackoverflow.com/questions/6725809/trap-representation/6725981#6725981)
 - [What happens if we read a trap based on its type](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n2091.htm#problem)
-    - This applies as C++ (at least after 17) uses C11 as its normative references [intro.refs]
+    - This applies as C++ (at least after 17) uses C11 as a normative reference [intro.refs]
 - [Guarantee provided by C++ standard](https://en.cppreference.com/w/cpp/language/object#Object_representation_and_value_representation)
     - This is the best justification I can find: [basic.fundamental.7] Type char is a distinct type that has an implementation-defined choice of “signed char” or “unsigned char” as its underlying type. The values of type char can represent distinct codes for all members of the implementation's basic character set. The three types char, signed char, and unsigned char are collectively called ordinary character types. The ordinary character types and `char8_t` are collectively called narrow character types. For narrow character types, each possible bit pattern of the object representation represents a distinct value.
 
 
 ## Memcpy
 
-So, what does the standard say about memcpy exactly? The standard mentions `std::memcpy` multiple times. But the quotes that cause many confusions is in \[basic.types\]:
+So, what does the standard say about memcpy exactly? The standard mentions `std::memcpy` multiple times. But the quote that causes much confusion is in \[basic.types\]:
 
 > For any object (other than a base-class subobject) of trivially copyable type T, whether or not the object holds a valid value of type T, the underlying bytes (6.6.1) making up the object can be copied into an array of char, unsigned char, or std::byte (21.2.1). If the content of that array is copied back into the object, the object shall subsequently hold its original value. Example:
 >
@@ -102,7 +102,7 @@ So, what does the standard say about memcpy exactly? The standard mentions `std:
 
 Here, the standard lists two ways that are perfectly defined: we can copy to buffers of narrow character type and restore the object, or we can directly copy into another object of the same type. Some people believe that based on "[defns.undefined]", other uses of `memcpy` are not properly defined.
 
-However, this is the time we need to directly refer to the `memcpy`. The C++ standard states that
+However, this is where we need to look at `memcpy` directly. The C++ standard states that
 - If the objects are potentially-overlapping or not TriviallyCopyable, the behavior of `memcpy` is not specified and may be undefined.[^1]
 - Plus all the things stated by C standard (My Point)
     - Based on "[library.c]"
@@ -110,12 +110,12 @@ However, this is the time we need to directly refer to the `memcpy`. The C++ sta
 [^1]: [std::memcpy](https://en.cppreference.com/w/cpp/string/byte/memcpy)
 
 
-So far, it looks like we have solid grounds to use `memcpy` in C++ as long as we are manipulating Trivially Copyable Types. However, some people mention about the trap, claiming that it's undefined behavior if we try to access the value based on the type that has trap representation. So, they believe it's not safe to copy from a type `T` to a type `U` unless `U` is of narrow character types or `U == T` (given that the destination has enough size for the src).[^2]
+So far, it looks like we have solid grounds to use `memcpy` in C++ as long as we are manipulating Trivially Copyable Types. However, some people mention the trap, claiming that it's undefined behavior if we try to access the value based on the type that has trap representation. So, they believe it's not safe to copy from a type `T` to a type `U` unless `U` is of narrow character types or `U == T` (given that the destination has enough size for the src).[^2]
 
 [^2]: [Is std::memcpy between different trivially copyable types undefined behavior?](https://stackoverflow.com/questions/51300626/is-stdmemcpy-between-different-trivially-copyable-types-undefined-behavior/)
 
 
-However, my point is `memcpy` is noy affected by the existence of trap representation because as the standard explicitly stated in `std::memcpy`: "both objects (the src and dest pointers) are reinterpreted as arrays of unsigned char." Since we are not accessing the object of Type `U` via the type `U` itself, we are in the safe realm.
+However, my point is `memcpy` is not affected by the existence of trap representation because as the standard explicitly states in `std::memcpy`: "both objects (the src and dest pointers) are reinterpreted as arrays of unsigned char." Since we are not accessing the object of type `U` via the type `U` itself, we are in the safe realm.
 
 So, in summary, given the requirements about "size", "not overlapping", "trivially copyable", we can:
 - Copy some bytes into some buffer (don't necessarily need to be narrow character types or the types of the src object)
@@ -136,5 +136,5 @@ Note-1: `memcpy` for Standard Layout Types:
 
 ## Open Questions
 
-- Are undefined behaviors always bad? Why don't we make some of UB as implementations defined behaviors?
+- Are undefined behaviors always bad? Why don't we make some UB implementation-defined behavior?
 - How should we interpret the C++ standard?

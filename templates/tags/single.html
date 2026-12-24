@@ -10,8 +10,8 @@
   <div class="list__group">
     {% set pages = term.pages | sort(attribute="date") | reverse %}
     {% for page in pages %}
-    <div class="list__item">
-      <time class="list__date" datetime="{{ page.date }}">{{ page.date | date(format="%b %d, %Y") }}</time>
+    <div class="list__item label-row">
+      <time class="label-row__label" datetime="{{ page.date }}">{{ page.date | date(format="%b %d, %Y") }}</time>
       <a class="list__link" href="{{ page.permalink | safe }}">{{ page.title }}</a>
     </div>
     {% endfor %}

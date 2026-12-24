@@ -44,7 +44,7 @@ The correctness argument is presented on page 3, section 3.2 "Calculating $\alph
 >
 > As desired. □
 
-In particular, $P(\text{guess rejected}, x = x')$ initially puzzled me. By definition, $\beta$ is the expectation (over the distribution $q(x)$) of the rejection probability. So how does it relate to $P(\text{guess rejected}, x = x')$?
+In particular, $P(\text{guess rejected}, x = x')$ initially puzzled me. By definition, $\beta$ is the expectation (over the distribution $q(x)$) of the acceptance probability. So how does it relate to $P(\text{guess rejected}, x = x')$?
 
 $$
 \beta = E_{x \sim q(x)} \begin{cases}

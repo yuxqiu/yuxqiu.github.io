@@ -9,7 +9,7 @@ katex_macros = { "\\tp" = "\\textcolor{orange}{t_p}", "\\tq" = "\\textcolor{teal
 
 
 > [!TIP]
-> **tl;dr**: I discuss the issues related to small exponents, how to improve the success rate of an attack on RSA, how the square root relates to the hardness of the RSA problem, and its connection with Shor's algorithm. Many of the materials discussed below are thanks to the lecture notes and coursework that I have taken in [Introduction to Cryptography](https://www.ucl.ac.uk/module-catalogue/modules/introduction-to-cryptography-COMP0025).
+> **tl;dr**: I discuss the issues related to small exponents, how to improve the success rate of an attack on RSA, how the square root relates to the hardness of the RSA problem, and its connection with Shor's algorithm. Much of the material below comes from the lecture notes and coursework of [Introduction to Cryptography](https://www.ucl.ac.uk/module-catalogue/modules/introduction-to-cryptography-COMP0025).
 
 ## Prerequisites
 
@@ -25,29 +25,29 @@ Alice wants to send a (k − 1)-bit message, $m$, to Bob, Cathy, and Dave. Bob, 
 
 There are two cases to consider:
 
-1. **$N_A$, $N_B$, and $N_C$ are not pairwise coprime**.
+1. **$N_B$, $N_C$, and $N_D$ are not pairwise coprime**.
 
-   Without loss of generality, suppose $N_A$ and $N_B$ are not coprime. Then one can use $\gcd(N_A, N_B)$ to factor both $N_A$ and $N_B$. Once factored, computing $\phi(N_A)$ is straightforward, which then enables decryption of the ciphertext $m^e \bmod N_A$.
+   Without loss of generality, suppose $N_B$ and $N_C$ are not coprime. Then one can use $\gcd(N_B, N_C)$ to factor both $N_B$ and $N_C$. Once factored, computing $\phi(N_B)$ is straightforward, which then enables decryption of the ciphertext $m^e \bmod N_B$.
 
-2. **$N_A$, $N_B$, and $N_C$ are pairwise coprime**.
+2. **$N_B$, $N_C$, and $N_D$ are pairwise coprime**.
 
    In this case, we have:
 
    $$
    \begin{align*}
-   c_A &= m^3 \bmod N_A \\
    c_B &= m^3 \bmod N_B \\
    c_C &= m^3 \bmod N_C \\
+   c_D &= m^3 \bmod N_D \\
    \end{align*}
    $$
 
    Using the Chinese Remainder Theorem (CRT), we can compute a value $c'$ such that
 
    $$
-   c' = m^3 \bmod (N_A N_B N_C)
+   c' = m^3 \bmod (N_B N_C N_D)
    $$
 
-   Since $m$ is smaller than any of the moduli, $m^3 < N_A N_B N_C$. Therefore, the cube root of $c'$ can be taken directly to recover $m$.
+   Since $m$ is smaller than any of the moduli, $m^3 < N_B N_C N_D$. Therefore, the cube root of $c'$ can be taken directly to recover $m$.
    {{ <proof_end/> }}
 
 ## Improve RSA Attack Success Rate
@@ -235,7 +235,7 @@ To factor $N$, we can randomly sample group elements $g$ until we find one that 
 
 The idea behind Shor's algorithm (period finding) is also connected to using square roots to factor $N$.
 
-Suppose we use Shor's algorithm to find an $r$ such that
+Suppose we use Shor's algorithm to find the period $r$ of $f(x) = g^x \bmod N$, that is, an $r$ such that
 
 $$
 f(x + r) = f(x),
@@ -244,18 +244,18 @@ $$
 that is,
 
 $$
-(g^x)^r = g^x \quad \Rightarrow \quad g^{r-1} \equiv 1 \bmod N.
+g^{x+r} \equiv g^x \quad \Rightarrow \quad g^{r} \equiv 1 \bmod N.
 $$
 
-Then, by the previous arguments, with probability at least $\frac{1}{2}$, we can use $g^{\frac{r-1}{2}},\ \dots,\ g^{\frac{r-1}{2^l}}$ to factor $N$. Consequently, one can repeatedly sample elements and apply Shor's algorithm until success is achieved.
+Then, by the previous arguments (with $r$ in place of $k$), with probability at least $\frac{1}{2}$, we can use $g^{\frac{r}{2}},\ \dots,\ g^{\frac{r}{2^l}}$ to factor $N$. Consequently, one can repeatedly sample elements and apply Shor's algorithm until success is achieved.
 
-Another perspective on how a nontrivial square root aids in factoring $N$ is to note that for an element with $g^{r-1} \equiv 1 \bmod N$, we have:
+Another perspective on how a nontrivial square root aids in factoring $N$ is to note that for an element with $g^{r} \equiv 1 \bmod N$ and $r$ even, we have:
 
 $$
-\left(g^{\frac{r-1}{2}} - 1\right) \left(g^{\frac{r-1}{2}} + 1\right) \equiv 0 \bmod N.
+\left(g^{\frac{r}{2}} - 1\right) \left(g^{\frac{r}{2}} + 1\right) \equiv 0 \bmod N.
 $$
 
-Thus, one of the factors in the parenthesis will be a prime factor of $N$ (provided $g^{\frac{r-1}{2}} \neq \pm 1$).
+Thus, provided $g^{\frac{r}{2}} \not\equiv \pm 1 \bmod N$, $N$ divides neither factor, so $\gcd\left(g^{\frac{r}{2}} - 1, N\right)$ is a prime factor of $N$.
 
 ## Next Steps
 
