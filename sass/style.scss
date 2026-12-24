@@ -377,8 +377,8 @@ a {
   }
 }
 
-// Mobile nav: tighten the gap between links. With only three nav items
-// (Blog, Publications, Misc) the row fits at full size down to the
+// Mobile nav: tighten the gap between links. With only two nav items
+// (Blog, Misc) the row fits at full size down to the
 // ultra-narrow breakpoint, where it stacks — so no font shrinking needed.
 @media (max-width: 600px) {
   .site-nav {
@@ -416,17 +416,8 @@ a {
 // 6. Footer
 // ---------------------------------------------------------------------------
 
-// The footer continues the pixel scene's sandy ground (K.sand in
-// static/js/scene/kit.js); the scene itself is styled by the generated
-// static/scene/scene.css.
 .site-footer {
-  background-color: var(--warm-sand);
-  // On long pages the scene can end at a fractional y; at fractional pixel
-  // ratios (browser zoom, scaled displays) that leaves a partly covered
-  // device-pixel row where parchment shows through as a light hairline.
-  // Overlap the scene's bottom row (sand on sand) and paint above its canvas.
-  position: relative;
-  margin-top: -1px;
+  border-top: 1px solid var(--border);
   padding: var(--sp-6) 0;
   // No margin-top: main (flex: 1) already pushes the footer to the bottom,
   // and content containers carry their own bottom spacing on long pages.
@@ -446,7 +437,7 @@ a {
   &__text {
     font-family: var(--font-sans);
     font-size: var(--fs-micro);
-    color: var(--text-muted); // --text-faint is under 4.5:1 on sand
+    color: var(--text-faint);
     margin: 0; // cancel global <p> bottom margin so it aligns with social row
   }
 
@@ -463,7 +454,7 @@ a {
     a {
       font-family: var(--font-sans);
       font-size: var(--fs-micro);
-      color: var(--text-muted);
+      color: var(--text-faint);
       @include link-reset;
     }
   }
@@ -687,43 +678,42 @@ figcaption {
 // 8. Page-specific styles
 // ---------------------------------------------------------------------------
 
-// Home / About page
+// Home: header, bio, then sections (Publications, Teaching, …) whose rows
+// hang a short label (venue and year, dates) in a left column, like the blog
+// list's date column.
 .home {
-  margin-top: var(--sp-16);
+  --margin-col: 5.5rem; // same width as .list__date, so the columns line up
+  margin-top: var(--sp-12);
+  margin-bottom: var(--sp-12);
 
-  // Header: photo beside name + tagline, vertically centered.
   &__header {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-6);
     margin-bottom: var(--sp-8);
-
-    @media (max-width: 540px) {
-      gap: var(--sp-5);
-    }
-
-    // Ultra-narrow: stack photo above name to prevent overflow
-    @media (max-width: $bp-ultra-narrow) {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: var(--sp-3);
-    }
   }
 
+  // Portrait floated right; the header and the bio's first lines wrap around
+  // it. The top margin lines its edge up with the name's cap height.
   &__photo {
-    width: 112px;
-    height: 112px;
+    float: right;
+    width: 168px;
+    height: 224px;
     object-fit: cover;
-    border-radius: 999px; // circular avatar
-    flex-shrink: 0;
-    margin: 0;
+    border-radius: var(--sp-1);
+    margin: var(--sp-2) 0 var(--sp-4) var(--sp-8);
     // Kami "ring shadow" — depth from a warm ring, not a hard drop shadow.
     box-shadow: 0 0 0 1px var(--warm-200);
 
+    // Phones: small enough that the link row (~230px with the tighter gap
+    // below) still fits on one line beside it on a 390px screen.
     @media (max-width: 540px) {
-      width: 88px;
-      height: 88px;
+      width: 96px;
+      height: 128px;
+      margin-left: var(--sp-4);
     }
+  }
+
+  // Sections start below the photo even when the bio is short.
+  &__section:first-of-type {
+    clear: right;
   }
 
   &__intro {
@@ -752,7 +742,7 @@ figcaption {
 
     // Narrow phones: one topic per line instead of wrapping mid-list and
     // leaving a dangling "·" at a line end. The one-line tagline (~268px in
-    // Inter) stops fitting beside the 88px photo below ~410px viewport;
+    // Inter) stops fitting beside the 96px photo below ~410px viewport;
     // 430px leaves headroom for wider fallback fonts.
     @media (max-width: 430px) {
       &-item {
@@ -771,17 +761,24 @@ figcaption {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--sp-3);
-    margin-top: var(--sp-8);
-    margin-bottom: var(--sp-6);
+    margin: var(--sp-3) 0 0;
     padding: 0;
     list-style: none;
     @include ultra-narrow-tight;
+
+    @media (max-width: 540px) {
+      gap: var(--sp-2);
+    }
 
     li {
       display: flex;
       align-items: center;
       gap: var(--sp-3);
       margin: 0;
+
+      @media (max-width: 540px) {
+        gap: var(--sp-2);
+      }
 
       &:not(:last-child)::after {
         content: "·";
@@ -794,11 +791,101 @@ figcaption {
       font-size: var(--fs-small);
       font-weight: var(--fw-sans-m);
       border-bottom: none;
-      color: var(--text-muted);
+      color: var(--accent);
 
       &:hover {
-        color: var(--accent);
+        border-bottom: 1px solid var(--accent);
       }
+    }
+  }
+
+  &__section {
+    margin-top: var(--sp-10);
+  }
+
+  // Section heading: a small label over a hairline, like .list__year.
+  &__heading {
+    font-family: var(--font-sans);
+    font-weight: var(--fw-sans-m);
+    font-size: var(--fs-tiny);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    line-height: var(--lh-label);
+    margin: 0 0 var(--sp-4);
+    padding-bottom: var(--sp-1);
+    border-bottom: 1px solid var(--border);
+  }
+
+  // Rows with a label (venue and year, dates, area) in the left column;
+  // stacked on phones, where titles need the full width.
+  &__rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: var(--margin-col) minmax(0, 1fr);
+    column-gap: var(--sp-4);
+    align-items: baseline;
+    margin-bottom: var(--sp-4);
+    @include last-child-flush;
+
+    @media (max-width: 500px) {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--sp-1);
+    }
+  }
+
+  &__margin {
+    font-family: var(--font-sans);
+    font-size: var(--fs-micro);
+    color: var(--text-faint);
+    line-height: var(--lh-label);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__title {
+    font-family: var(--font-serif);
+    font-weight: var(--fw-serif);
+    font-size: var(--fs-body);
+    line-height: var(--lh-dense);
+    color: var(--text);
+    margin: 0;
+  }
+
+  &__detail {
+    font-family: var(--font-sans);
+    font-size: var(--fs-small);
+    line-height: var(--lh-label);
+    color: var(--text-muted);
+    margin: var(--sp-1) 0 0;
+  }
+
+  // Secondary text after a one-line row's title (institution, year).
+  &__aside {
+    font-family: var(--font-sans);
+    font-size: var(--fs-small);
+    color: var(--text-faint);
+  }
+
+  &__faint {
+    color: var(--text-faint);
+  }
+
+  &__sep {
+    color: var(--warm-300);
+    margin: 0 var(--sp-2);
+  }
+
+  :is(&__title, &__detail) a {
+    color: var(--accent);
+    border-bottom: none;
+
+    &:hover {
+      border-bottom: 1px solid var(--accent);
     }
   }
 }
@@ -871,61 +958,14 @@ figcaption {
   margin-bottom: var(--sp-12);
 }
 
-// Publications — compact, editorial list (title / authors / venue / links)
-.pubs {
-  list-style: none;
-  margin: 0 0 var(--sp-12);
-  padding: 0;
-}
-
-.pub {
-  margin-bottom: var(--sp-6);
-  @include last-child-flush;
-
-  &__title {
-    font-family: var(--font-serif);
-    font-weight: 600;
-    font-size: var(--fs-body);
-    line-height: var(--lh-tight);
-    color: var(--text);
-    margin: 0;
-  }
-
-  &__authors {
-    font-family: var(--font-sans);
-    font-size: var(--fs-small);
-    color: var(--text-muted);
-    line-height: var(--lh-label);
-    margin: var(--sp-1) 0 0;
-  }
-
-  &__venue {
-    font-family: var(--font-sans);
-    font-size: var(--fs-small);
-    color: var(--text-faint);
-    line-height: var(--lh-label);
-    margin: var(--sp-1) 0 0;
-  }
-
-  &__links {
-    font-family: var(--font-sans);
-    font-size: var(--fs-small);
-    margin: var(--sp-2) 0 0;
-
-    a {
-      color: var(--accent);
-      border-bottom: none;
-
-      &:hover {
-        border-bottom: 1px solid var(--accent);
-      }
-    }
-  }
-
-  &__sep {
-    color: var(--warm-300);
-    margin: 0 var(--sp-2);
-  }
+// Publication titles on the homepage; the row layout is in .home.
+.pub__title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: var(--fs-body);
+  line-height: var(--lh-tight);
+  color: var(--text);
+  margin: 0;
 }
 
 // Index / list pages — year groups and item rows

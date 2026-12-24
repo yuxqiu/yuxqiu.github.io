@@ -1,6 +1,9 @@
 {% if config.extra.cv %}
 <li><a href="{{ config.extra.cv }}" target="_blank" rel="noopener">CV</a></li>
 {% endif %}
+{% if config.extra.scholar %}
+<li><a href="https://scholar.google.com/citations?user={{ config.extra.scholar }}" target="_blank" rel="noopener">Scholar</a></li>
+{% endif %}
 {% if config.extra.github %}
 <li><a href="https://github.com/{{ config.extra.github }}" target="_blank" rel="noopener">GitHub</a></li>
 {% endif %}

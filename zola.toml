@@ -41,10 +41,10 @@ github = "yuxqiu"
 linkedin = "yuxqiu"
 keybase = "yuxqiu"
 cv = "/pdf/yuxiang_qiu_cv.pdf"
+scholar = "2yCp7woAAAAJ" # Google Scholar user id
 
 # Navigation links (label → content path)
 nav = [
   { label = "Blog", path = "@/blog/_index.md", prefix = "/blog" },
-  { label = "Publications", path = "@/publications.md", prefix = "/publications" },
   { label = "Misc", path = "@/misc.md", prefix = "/misc" },
 ]
