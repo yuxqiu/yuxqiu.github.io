@@ -9,6 +9,8 @@ make serve    # prebuild + zola serve (live reload at http://127.0.0.1:1111)
               #   changes, so editing src/ is reflected without restarting
 make clean    # rm -rf public content
 make prebuild # just the Rust KaTeX prebuild step
+make favicons # regenerate favicon.ico and apple-touch-icon.png from
+              #   static/favicon.svg (the one icon source); run after editing it
 ```
 
 All commands run through `nix develop --command` for reproducibility.

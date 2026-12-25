@@ -20,6 +20,8 @@
             clippy
             watchexec
             markdownlint-cli2
+            librsvg     # make favicons: rasterise static/favicon.svg
+            imagemagick # make favicons: pack the .ico
           ];
         };
       });

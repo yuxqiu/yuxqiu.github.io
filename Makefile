@@ -1,4 +1,4 @@
-.PHONY: build serve clean prebuild lint fmt
+.PHONY: build serve clean prebuild lint fmt favicons
 
 NIX = nix develop --command
 
@@ -31,6 +31,18 @@ lint:
 fmt:
 	$(NIX) cargo fmt --manifest-path scripts/prebuild/Cargo.toml
 	$(NIX) markdownlint-cli2 --fix
+
+# Regenerate the raster icons from static/favicon.svg, the one source:
+# favicon.ico holds 16 and 32 px (base.html links it as the 32x32 fallback);
+# apple-touch-icon.png is Apple's 180 px home-screen size, flattened onto the
+# parchment colour because iOS shows transparency as black.
+favicons:
+	$(NIX) sh -c 'set -e; d=$$(mktemp -d); \
+		rsvg-convert -w 16 -h 16 static/favicon.svg -o $$d/16.png; \
+		rsvg-convert -w 32 -h 32 static/favicon.svg -o $$d/32.png; \
+		magick $$d/16.png $$d/32.png static/favicon.ico; \
+		rsvg-convert -w 180 -h 180 -b "#F5F4ED" static/favicon.svg -o static/apple-touch-icon.png; \
+		rm -r $$d'
 
 # Clean build artifacts
 clean:
