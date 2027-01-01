@@ -45,7 +45,7 @@ heading = "Teaching"
 items = [
   { when = "2024–25", title = "Teaching Assistant, Principles of Programming (COMP0002)", detail = "UCL" },
   { when = "2024–25", title = "Teaching Assistant, Object-Oriented Programming (COMP0004)", detail = "UCL" },
-  { when = "2022–23", title = "Developed an open-source course and tutored 12 students", detail = "UCL" },
+  { when = "2022–23", title = "Programming Tutor", detail = "UCL" },
 ]
 
 [[extra.sections]]
